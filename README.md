@@ -6,23 +6,10 @@ You have made far too many projects. You have zero clue what each one is.
 deva lives in your terminal and remembers: what it is, where it lives, what
 state it is in, and when you last touched it.
 
-```
-$ deva list
-
-NAME         STATE   TAGS                           LAST ACTIVE  BRANCH  DESCRIPTION
-observatory  active  typescript, javascript, css    6m ago       main    Real-time metrics dashboards for homelab folks
-trellis      active  go, bubbletea                  12m ago      main *  A tiny git worktree gardener for messy branch habits
-tideline     paused  python, pandas                 3d ago       -       Tidal model ingestion pipeline
-zapkit       idea    zig                            2w ago       -       A slightly faster arena allocator experiment
-
-4 projects · 2 active · 1 idea · 1 paused
-```
-
-Run plain `deva` on a terminal and you get the full-screen TUI instead;
-`deva list` prints the table above (and is also what `deva` falls back to
-when piped). Everything on that line is either typed by you or read off the
-disk — deva never phones home, never runs a daemon, and never asks for a
-login.
+Run plain `deva` on a terminal and you get the full-screen TUI shown below;
+`deva list` prints a plain table (and is also what `deva` falls back to
+when piped). Everything shown is either typed by you or read off the disk —
+deva never phones home, never runs a daemon, and never asks for a login.
 
 ## Install
 
@@ -55,25 +42,6 @@ colours. Build output, `node_modules`, `vendor` and dot-directories are
 excluded, so generated files do not lie about what you actually wrote.
 
 ![deva show — project details with language breakdown](command-show.png)
-
-```
-$ deva show dishpit
-
-dishpit  [active]
-/home/you/dishpit
-
-  The same dish pit, in three.js.  Same rules, same numbers, one rack, a six-deep
-
-  tags          javascript, css, html
-  languages     javascript   █████████████████████    88.2%
-                css          ██                        6.9%
-                html         █                         3%
-                shell        █                         1.1%
-                python       █                         0.8%
-  branch        main (clean)
-  last commit   2026-12-14 14:22  dev server: no-store headers; sponge home falls back…
-  last active   2d ago
-```
 
 Percentages live in the registry too (`languages` in the JSON), so
 `deva list --json` can be piped straight into whatever you like.
@@ -179,16 +147,6 @@ Lip Gloss v2.
     none), **`ctrl+s` saves**, `esc` cancels the form. `enter` never saves.
 - **Board view** — the selected project's tasks as four kanban columns:
   `idea`, `todo`, `doing`, `done`. `s` also cycles the project's state here.
-
-```
-deva  ·  fewtiles [active]  ·  zig, javascript, python                  1/3 done
-Generate UI on the fly, build good looking interfaces without any efforts.
-╭──────────────────────╮ ╭──────────────────────╮ ╭──────────────────────╮ ╭──────────────────────╮
-│ IDEA (0)             │ │ TODO (1)             │ │ DOING (1)            │ │ DONE (1)             │
-│                      │ │                      │ │                      │ │                      │
-│  (empty)             │ │▸ #2  Polish layout   │ │  #1  Wire TUI high   │ │  #3  Ship kanban     │
-╰──────────────────────╯ ╰──────────────────────╯ ╰──────────────────────╯ ╰──────────────────────╯
-```
 
 ![deva TUI — kanban task board](TUI-tasks.png)
 
