@@ -44,7 +44,7 @@ deva show trellis         # what is this thing, exactly?
 deva find dashboards      # which one was the graphs one?
 deva state tideline paused # it is half-finished, admit it
 deva list --older-than 90d # what have I abandoned?
-deva show dishpit-3d      # and the breakdown of what it is made of
+deva show dishpit         # and the breakdown of what it is made of
 ```
 
 ### The breakdown
@@ -53,6 +53,8 @@ deva show dishpit-3d      # and the breakdown of what it is made of
 per language, summed across the source tree and drawn with Linguist's own
 colours. Build output, `node_modules`, `vendor` and dot-directories are
 excluded, so generated files do not lie about what you actually wrote.
+
+![deva show — project details with language breakdown](command-show.png)
 
 ```
 $ deva show dishpit
@@ -150,6 +152,8 @@ DONE (1)
 full-screen terminal UI built with [Bubble Tea v2](https://charm.land) and
 Lip Gloss v2.
 
+![deva TUI — projects view](TUI-menu.png)
+
 - **Projects view** — every tracked project with state, tags, last activity
   and description. `j/k` or arrows select, `enter` opens its board, `a`
   opens the add-project form, `e` opens the edit form for the selected
@@ -185,6 +189,8 @@ Generate UI on the fly, build good looking interfaces without any efforts.
 │  (empty)             │ │▸ #2  Polish layout   │ │  #1  Wire TUI high   │ │  #3  Ship kanban     │
 ╰──────────────────────╯ ╰──────────────────────╯ ╰──────────────────────╯ ╰──────────────────────╯
 ```
+
+![deva TUI — kanban task board](TUI-tasks.png)
 
 Board keys:
 
