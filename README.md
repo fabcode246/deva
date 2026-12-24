@@ -192,60 +192,60 @@ Changes in the TUI are written to `tasks.json` or `projects.json`
 immediately. If the terminal is too narrow for four columns, the board asks
 you to widen it.
 
-## Detection
+## What deva looks at
 
-`deva add`, `deva scan` and `deva refresh` inspect the directory and fill in:
+When you add or refresh a project, deva takes a quick look at the folder and
+fills in what it can:
 
-- **Languages and tags.** Byte share per language, largest first. The top
-  2–3 languages (each at least 2% of the code) become project tags
-  automatically, which is why `deva list --tag lua` works without any manual
-  tagging. Your own `--tag` values sit alongside them, and `refresh` replaces
-  old language tags rather than adding duplicates. Tags are always lowercase
-  (existing mixed-case tags are converted when the registry is loaded or
-  saved), and every tag ever used is kept in the registry's sorted
-  `tag_catalog` so the TUI can suggest it later.
-- **Git.** Current branch, whether the working tree is dirty, the last commit
-  message and time, and the `origin` URL.
-- **Last activity.** The later of the last commit time and the newest file
-  modification time, ignoring `node_modules`, `target`, `.git` and similar
-  directories.
-- **Description.** The first line of prose in the README, skipping badges and
-  images and truncating to one line. You can override it with
-  `deva edit <project> --desc "..."`.
+- **Code languages.** It counts source bytes per language and shows the
+  biggest ones as a bar. The top two or three languages (each making up at
+  least 2% of the code) are added as tags for you, so something like
+  `deva list --tag lua` works without tagging anything by hand. Your own tags
+  sit alongside them, and refreshing replaces old auto-generated language
+  tags instead of stacking duplicates. Tags are always lowercase, and deva
+  remembers tags you have used before so the TUI can suggest them later.
+- **Git stuff.** The current branch, whether you have uncommitted changes,
+  the last commit message and time, and the `origin` remote.
+- **When you last worked on it.** Whichever is more recent: the last commit,
+  or the newest edited source file. Dependency and build folders like
+  `node_modules`, `target` and `.git` are ignored.
+- **Description.** The first normal line from the README, skipping badges
+  and images. Override it with `deva edit <project> --desc "..."`.
 
-Detection is best-effort: a missing README, an absent git repository or a
-malformed manifest only means fewer fields are filled in.
+If a project has no README, no git history, or a broken manifest, that is
+fine: those fields just stay empty.
 
 ## States
 
-The default states are `idea`, `active`, `paused`, `done` and `archived`, and
-you can also type your own. Default states have their own colours; custom
-states are shown in magenta so typos are easy to spot. deva warns about
-unknown states on the CLI but does not reject them.
+A project can be `idea`, `active`, `paused`, `done`, `archived`, or anything
+else you want to type. The built-in states have their own colours; custom
+ones show up in magenta, which makes typos easy to spot. The CLI warns about
+unknown states but does not stop you from using them.
 
-## Storage
+## Where your data lives
 
-Two JSON files hold everything:
+Everything is in two readable JSON files:
 
 ```
-~/.config/deva/projects.json   # project registry and tag_catalog
-~/.config/deva/tasks.json      # all task lists
+~/.config/deva/projects.json   # projects, tags and the tag list
+~/.config/deva/tasks.json      # tasks for every project
 ```
 
-Use `--config <file>` or `DEVA_CONFIG` to point the registry somewhere else;
-the task file follows as `tasks.json` next to it, or can be set directly with
-`--tasks-config <file>` or `DEVA_TASKS`. Colour is turned off automatically
-when stdout is not a terminal, or with `NO_COLOR` / `--no-color`.
+To use a different projects file, pass `--config <file>` or set
+`DEVA_CONFIG`. The tasks file stays next to it as `tasks.json`, or you can
+set it separately with `--tasks-config <file>` or `DEVA_TASKS`. Colours are
+turned off automatically when output is not a terminal, or when `NO_COLOR`
+or `--no-color` is set.
 
-## Shell integration
+## Shell shortcut
 
 ```sh
-# ~/.zshrc or ~/.bashrc
+# add to ~/.zshrc or ~/.bashrc
 d() { eval "$(deva cd "$@")"; }   # d trellis
 ```
 
-`deva cd` prints `cd -- '/path/to/project'`, which handles spaces and
-apostrophes in paths.
+`deva cd` prints a `cd` command for the project, including quotes, so it
+still works when the path contains spaces or apostrophes.
 
 ## OpenCode plugin
 
@@ -264,12 +264,10 @@ go test ./...      # unit and end-to-end tests
 go vet ./...
 ```
 
-The code is organised by responsibility: `internal/detect` inspects
-directories, `internal/store` handles projects, `internal/tasks` handles
-tasks, and `internal/tui` is the Bubble Tea interface. The root package is
-the CLI itself: `main.go` handles dispatch, `commands.go` has project
-commands, `tasks_cmd.go` has task commands, `tui_cmd.go` launches the TUI and
-`render.go` contains the terminal output helpers.
+The code is split into small packages: `internal/detect` reads directories,
+`internal/store` handles the projects file, `internal/tasks` handles the task
+file, and `internal/tui` is the terminal UI. The CLI commands live at the
+root of the repo.
 
 ## Licence
 
