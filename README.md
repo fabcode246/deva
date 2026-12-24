@@ -1,81 +1,90 @@
 # deva
 
-**deva** — *dev assistant*, and the keeper of your project universe.
+deva is a small terminal tool for keeping track of the project folders on your
+machine: what each one is, where it lives, what state it is in, and when you
+last touched it. Each project can also have its own task list (`idea`, `todo`,
+`doing`, `done`) that you can edit from the CLI or from a full-screen terminal
+UI.
 
-You have made far too many projects. You have zero clue what each one is.
-deva lives in your terminal and remembers: what it is, where it lives, what
-state it is in, and when you last touched it.
+Everything is stored in two JSON files under `~/.config/deva`, so it works
+offline and there is nothing to sync or back up beyond those files.
 
-Run plain `deva` on a terminal and you get the full-screen TUI shown below;
-`deva list` prints a plain table (and is also what `deva` falls back to
-when piped). Everything shown is either typed by you or read off the disk —
-deva never phones home, never runs a daemon, and never asks for a login.
+Run `deva` on a terminal to open the TUI. `deva list` prints a plain table
+instead, and is also what plain `deva` falls back to when its output is piped.
 
 ## Install
 
 ```sh
-go install github.com/fabcode246/deva@latest   # or, from a checkout:
+go install github.com/fabcode246/deva@latest
+```
+
+Or from a checkout:
+
+```sh
 go build -o ~/go/bin/deva .
 ```
 
-Single binary. Requires Go 1.26+ (the main TUI dependencies use it; Go
-toolchain auto-download handles it). The TUI uses Bubble Tea v2 + Lip
-Gloss v2; everything else is Go's standard library.
+Go 1.26 or newer is required (Go's automatic toolchain download will fetch it
+if needed). The TUI uses Bubble Tea v2 and Lip Gloss v2; everything else is
+from the standard library.
 
-## The loop
+## Quick start
 
 ```sh
-deva scan ~/dev            # point it at your project folder, once
-deva                      # open the TUI (piped: list projects)
-deva show trellis         # what is this thing, exactly?
-deva find dashboards      # which one was the graphs one?
-deva state tideline paused # it is half-finished, admit it
-deva list --older-than 90d # what have I abandoned?
-deva show dishpit         # and the breakdown of what it is made of
+deva scan ~/dev              # register projects under a directory
+deva                         # open the TUI
+deva show dishpit            # details and language breakdown
+deva find dashboards         # search names, descriptions, tags, languages, paths
+deva state tideline paused
+deva list --older-than 90d   # projects untouched for 90+ days
 ```
 
-### The breakdown
+### Language breakdown
 
-`deva show` measures a project the way GitHub measures a repository: bytes
-per language, summed across the source tree and drawn with Linguist's own
-colours. Build output, `node_modules`, `vendor` and dot-directories are
-excluded, so generated files do not lie about what you actually wrote.
+`deva show` reports how much of a project is written in each language,
+measured by source bytes like GitHub's repository language bar, and colours
+the bars with Linguist's palette. Build output, dependency directories
+(`node_modules`, `vendor`, `target`, ...) and dot-directories are skipped so
+generated code does not skew the result.
 
 ![deva show — project details with language breakdown](command-show.png)
 
-Percentages live in the registry too (`languages` in the JSON), so
-`deva list --json` can be piped straight into whatever you like.
+The same numbers are stored in the project's JSON (`languages`), so they are
+available through `deva list --json` as well.
 
 ## Commands
 
-| command | what it does |
+| command | description |
 | --- | --- |
-| `deva` | open the TUI on a terminal; lists projects when piped |
-| `deva add [path]` | track a directory; prompts for description and state on a TTY |
+| `deva` | open the TUI on a terminal; print the project table when piped |
+| `deva add [path]` | track a directory (prompts for description and state on a TTY) |
 | `deva scan [dir]` | track that project, or every project under a directory (`--depth 2`, `--dry-run`) |
-| `deva show <project>` | full detail: language breakdown, tags, branch, last commit |
+| `deva show <project>` | details: language breakdown, tags, branch, last commit |
 | `deva find <query>` | search names, descriptions, tags, languages and paths |
-| `deva list` | with `--state`, `--tag`, `--older-than 90d`, `--sort`, `--json` |
+| `deva list` | supports `--state`, `--tag`, `--older-than 90d`, `--sort`, `--json` |
 | `deva edit <project>` | `--desc`, `--state`, `--tag`, `--untag`, `--rename`, `--path` |
-| `deva state <project> <state>` | move it through idea → active → paused → done → archived |
-| `deva refresh [project]` | re-read languages, tags, git status and last activity (`--redesc`) |
-| `deva rm <project>` | stop tracking — your files are never touched (`--force` also deletes its tasks) |
-| `deva path` / `deva cd` | print the directory / a `cd` line for `eval` |
-| `deva states` | how many projects are in each state |
-| `deva tasks [project]` | a project's tasks grouped by status (`--all`, `--status`, `--json`) |
+| `deva state <project> <state>` | change state: `idea`, `active`, `paused`, `done`, `archived` |
+| `deva refresh [project]` | re-read languages, tags, git status and activity (`--redesc`) |
+| `deva rm <project>` | stop tracking (files are untouched; `--force` also removes tasks) |
+| `deva path` / `deva cd` | print the directory / a `cd` command for `eval` |
+| `deva states` | count projects in each state |
+| `deva tasks [project]` | task list grouped by status (`--all`, `--status`, `--json`) |
 | `deva task add "title"` | add a task (`--status`, `--priority`, `-p`) |
-| `deva task move <id> <status>` | move a task between idea / todo / doing / done |
+| `deva task move <id> <status>` | move a task between `idea`, `todo`, `doing` and `done` |
 | `deva task done <id>` | shorthand for `move <id> done` |
 | `deva task edit <id>` | change `--title`, `--priority`, `--status` |
 | `deva task rm <id>` | remove a task |
-| `deva tui [project]` | interactive project browser + kanban task board (`board` / `kanban` aliases) |
+| `deva tui [project]` | interactive project browser and task board (`board`, `kanban` aliases) |
 
-Project names resolve loosely: `deva trel` finds `trellis`, `deva obs`
-finds `observatory`, and `deva <name>` is a shortcut for `deva show <name>`.
+Project names do not have to be exact: `deva trel` finds `trellis` and
+`deva obs` finds `observatory`. `deva <name>` is shorthand for
+`deva show <name>`.
 
 ## Tasks
 
-Every project can carry its own to-do / feature list:
+Each project has its own task list with four statuses, in order: `idea`,
+`todo`, `doing`, `done`. New tasks start in `todo` with `normal` priority;
+priority can be `high`, `normal` or `low`.
 
 ```sh
 cd ~/chronos
@@ -99,119 +108,132 @@ DONE (1)
   ✓ #3  Save/load system        normal
 ```
 
-- Statuses, in order: `idea` → `todo` → `doing` → `done`. New tasks
-  default to `todo`; priority defaults to `normal` (`high`, `normal`, `low`).
-- Task commands infer the project from the current directory when run
-  inside a tracked one; pass `-p <project>` to target another:
+- Task commands run inside a tracked project pick that project from the
+  current directory. Use `-p <project>` to target another one, for example
   `deva task add -p chronos "Naval combat prototype"`.
-- `deva tasks <project>` works from anywhere, `deva tasks --all` shows every
-  project with a `PROJECT` column, and `--status doing` (repeatable or
-  comma-separated) filters.
-- IDs are per-project integers; deleted IDs are not handed out again.
-  `done_at` is set on completion and cleared when moved out of `done`.
-- Renaming a project with `deva edit <project> --rename <new>` moves its
-  tasks along. `deva rm` refuses to remove a project that still has tasks
-  unless you pass `--force`, which deletes the project and its tasks.
-- `deva tasks --json` (and `--all --json`) prints raw task objects.
+- `deva tasks <project>` works from anywhere, `deva tasks --all` lists tasks
+  across all projects with a `PROJECT` column, and `--status doing` (repeatable
+  or comma-separated) filters by status.
+- Task IDs are per-project integers and deleted IDs are not reused. Marking a
+  task `done` sets `done_at`; moving it out of `done` clears it again.
+- Renaming a project with `deva edit <project> --rename <new>` moves its tasks
+  with it. `deva rm` refuses to remove a project that still has tasks unless
+  `--force` is given, which removes both the project and its tasks.
+- `deva tasks --json` (and `--all --json`) outputs the raw task objects.
 
 ## TUI
 
-`deva tui` (or plain `deva`, or `deva board` / `deva kanban`) opens a
-full-screen terminal UI built with [Bubble Tea v2](https://charm.land) and
-Lip Gloss v2.
+`deva tui` (or plain `deva`, `deva board`, `deva kanban`) opens a full-screen
+terminal UI built with [Bubble Tea v2](https://charm.land) and Lip Gloss v2.
+It starts on a list of tracked projects. If you run it inside a tracked
+project directory, or pass a project name (`deva tui fewtiles`), it opens that
+project's task board directly.
+
+### Projects view
+
+The projects screen shows every tracked project with its state, tags, last
+activity and description. Use `j`/`k` or the arrow keys to move the selection
+and `enter` to open the selected project's task board. `a` opens the
+add-project form, `e` edits the selected project, `s` cycles its state
+(`idea → active → paused → done → archived`), `r` reloads from disk, and `q`
+quits.
 
 ![deva TUI — projects view](TUI-menu.png)
 
-- **Projects view** — every tracked project with state, tags, last activity
-  and description. `j/k` or arrows select, `enter` opens its board, `a`
-  opens the add-project form, `e` opens the edit form for the selected
-  project, `s` cycles its state (`idea → active → paused → done → archived`),
-  `r` reloads from disk, `q` quits.
-  - **Add project** — path (prefilled with the launch directory), name,
-    description, state and tags. Blank name defaults to the directory name;
-    blank description comes from the README; languages, git and last
-    activity are detected automatically.
-  - **Edit project** — change path, name (tasks follow a rename),
-    description, state or tags.
-  - **Suggestions** — the focused field shows a `suggest:` line: matching
-    directories for `path` (type `/` after a suggestion to descend into it),
-    known states for `state` (including custom states already in use), and
-    catalog tags for `tags` (matching what you have typed, skipping tags
-    already in the list). `tab` cycles and applies the next suggestion,
-    `shift+tab` cycles backward.
-  - **Form keys** — `↑`/`↓` select a field; `enter` toggles editing for
-    the selected field (press it once to type, again to stop editing while
-    staying on that field). Typing, `←`/`→`/`home`/`end`, `backspace`,
-    `delete` and `ctrl+u` only act while editing. `tab`/`shift+tab` cycle
-    suggestions (falling back to field movement when the focused field has
-    none), **`ctrl+s` saves**, `esc` cancels the form. `enter` never saves.
-- **Board view** — the selected project's tasks as four kanban columns:
-  `idea`, `todo`, `doing`, `done`. `s` also cycles the project's state here.
+### Task board
+
+The board shows the project's tasks in four kanban columns: `idea`, `todo`,
+`doing`, `done`.
 
 ![deva TUI — kanban task board](TUI-tasks.png)
 
-Board keys:
-
 | key | action |
 | --- | --- |
-| `h` / `l` (or `←` / `→`) | switch column |
-| `j` / `k` (or `↓` / `↑`) | move between cards |
-| `H` / `L` (or `[` / `]`) | move the selected card one column left/right |
+| `h` / `l` or `←` / `→` | switch column |
+| `j` / `k` or `↓` / `↑` | move between cards |
+| `H` / `L` or `[` / `]` | move the selected card one column left or right |
 | `a` | add a task in the current column (inline input, `ctrl+s` saves) |
 | `e` | edit the selected task's title (`ctrl+s` saves) |
-| `p` | cycle priority normal → high → low |
+| `p` | cycle priority: normal → high → low |
 | `s` | cycle the project's state |
-| `d` then `y` | delete the selected task (with confirmation) |
+| `d` then `y` | delete the selected task (asks for confirmation) |
 | `tab` / `shift+tab` | next / previous project's board |
 | `r` | reload projects and tasks from disk |
-| `esc` | back to projects view |
+| `esc` | return to the projects view |
 | `q` / `ctrl+c` | quit |
 
-`deva tui` starts on the projects view; `deva tui <project>` opens that
-project's board directly, and running `deva tui` inside a tracked project
-directory opens its board too. Changes are saved to `tasks.json`
+### Project forms
+
+Pressing `a` or `e` on the projects view opens a form with fields for path,
+name, description, state and tags. When adding a project, the path defaults
+to the directory `deva` was started from, a blank name uses the directory
+name, and a blank description is taken from the README. Languages, git state
+and last activity are detected automatically. Editing a project's name moves
+its tasks along with it.
+
+- `↑` / `↓` select a field.
+- `enter` toggles editing for the selected field: press it once to start
+  typing, and again to stop editing while staying on the same field. Typing,
+  cursor movement, backspace, delete and `ctrl+u` only do something while
+  editing.
+- `tab` and `shift+tab` cycle through suggestions for the focused field
+  (falling back to moving between fields when there are none).
+- `ctrl+s` saves the form. `esc` cancels it. `enter` never saves.
+
+The focused field shows a `suggest:` line. For `path`, it lists matching
+directories (type `/` after applying one to step into it). For `state`, it
+lists the built-in states plus any custom states already used by projects.
+For `tags`, it lists tags from the catalog that match what you have typed so
+far, skipping tags already earlier in the list.
+
+Changes in the TUI are written to `tasks.json` or `projects.json`
 immediately. If the terminal is too narrow for four columns, the board asks
 you to widen it.
 
-## What it auto-detects
+## Detection
 
-- **Languages & tags** — byte share per language, largest first, the same
-  measurement as GitHub's repository overview. The top 2–3 languages
-  (each at least 2% of the code) are added to the project's tags
-  automatically, so `deva list --tag lua` works out of the box. Your own
-  `--tag`s sit alongside them, and `refresh` swaps old language tags for
-  new ones instead of piling them up. Tags are always lowercase (existing
-  mixed-case tags are migrated on load/save), and every tag ever used is
-  remembered in the registry's sorted `tag_catalog` for TUI suggestions.
-- **Git** — branch, dirty/clean, last commit message and time, `origin` URL.
-- **Last activity** — the later of the last commit and the newest file
-  mtime, skipping `node_modules`, `target`, `.git` and friends.
-- **Description** — the first line of prose in your README, badges and
-  images skipped, truncated to one line. You can always override it:
-  `deva edit x --desc "the real description"`.
+`deva add`, `deva scan` and `deva refresh` inspect the directory and fill in:
 
-Detection is best effort and never fails: a corrupt `package.json` or an
-absent repository just means fewer fields.
+- **Languages and tags.** Byte share per language, largest first. The top
+  2–3 languages (each at least 2% of the code) become project tags
+  automatically, which is why `deva list --tag lua` works without any manual
+  tagging. Your own `--tag` values sit alongside them, and `refresh` replaces
+  old language tags rather than adding duplicates. Tags are always lowercase
+  (existing mixed-case tags are converted when the registry is loaded or
+  saved), and every tag ever used is kept in the registry's sorted
+  `tag_catalog` so the TUI can suggest it later.
+- **Git.** Current branch, whether the working tree is dirty, the last commit
+  message and time, and the `origin` URL.
+- **Last activity.** The later of the last commit time and the newest file
+  modification time, ignoring `node_modules`, `target`, `.git` and similar
+  directories.
+- **Description.** The first line of prose in the README, skipping badges and
+  images and truncating to one line. You can override it with
+  `deva edit <project> --desc "..."`.
+
+Detection is best-effort: a missing README, an absent git repository or a
+malformed manifest only means fewer fields are filled in.
 
 ## States
 
-`idea`, `active`, `paused`, `done`, `archived` — plus any custom state you
-type. The default states get colours; anything else is magenta, so typos
-stand out (deva warns but does not stop you).
+The default states are `idea`, `active`, `paused`, `done` and `archived`, and
+you can also type your own. Default states have their own colours; custom
+states are shown in magenta so typos are easy to spot. deva warns about
+unknown states on the CLI but does not reject them.
 
 ## Storage
 
-Two JSON files you can read, grep, diff and commit to your dotfiles:
+Two JSON files hold everything:
 
 ```
-~/.config/deva/projects.json   # the project registry (+ tag_catalog)
-~/.config/deva/tasks.json      # task lists, one file for all projects
+~/.config/deva/projects.json   # project registry and tag_catalog
+~/.config/deva/tasks.json      # all task lists
 ```
 
-Override the registry with `--config <file>` or `DEVA_CONFIG`; the task
-store follows as `tasks.json` beside it, or set `--tasks-config <file>` /
-`DEVA_TASKS` explicitly. Colour is disabled automatically when stdout is
-not a terminal, or with `NO_COLOR` / `--no-color`.
+Use `--config <file>` or `DEVA_CONFIG` to point the registry somewhere else;
+the task file follows as `tasks.json` next to it, or can be set directly with
+`--tasks-config <file>` or `DEVA_TASKS`. Colour is turned off automatically
+when stdout is not a terminal, or with `NO_COLOR` / `--no-color`.
 
 ## Shell integration
 
@@ -220,32 +242,33 @@ not a terminal, or with `NO_COLOR` / `--no-color`.
 d() { eval "$(deva cd "$@")"; }   # d trellis
 ```
 
-`deva cd` prints `cd -- '/path/to/project'`, so it survives spaces and
+`deva cd` prints `cd -- '/path/to/project'`, which handles spaces and
 apostrophes in paths.
 
 ## OpenCode plugin
 
-`integrations/opencode/` is an OpenCode v2 plugin that gives the agent a
-`deva` tool namespace (project browser + task management) by wrapping this
-CLI. Copy or symlink it to `~/.config/opencode/plugins/deva`; OpenCode
-discovers global plugins there automatically. See
-[`integrations/opencode/README.md`](integrations/opencode/README.md) for
-the tool list and options.
+`integrations/opencode/` contains an OpenCode v2 plugin that exposes deva to
+an OpenCode agent as a `deva` tool namespace for browsing projects and
+managing tasks. Copy or symlink the directory to
+`~/.config/opencode/plugins/deva`; OpenCode loads global plugins from there
+automatically. See
+[`integrations/opencode/README.md`](integrations/opencode/README.md) for the
+tool list and options.
 
 ## Development
 
 ```sh
-go test ./...      # unit + end-to-end tests
+go test ./...      # unit and end-to-end tests
 go vet ./...
 ```
 
-The code is split four ways: `internal/detect` reads directories,
-`internal/store` owns the project registry, `internal/tasks` owns the
-task store, `internal/tui` is the Bubble Tea interface, and the root
-package is the CLI (dispatch in `main.go`, project commands in
-`commands.go`, task commands in `tasks_cmd.go`, `cmdTUI` in `tui_cmd.go`,
-output in `render.go`).
+The code is organised by responsibility: `internal/detect` inspects
+directories, `internal/store` handles projects, `internal/tasks` handles
+tasks, and `internal/tui` is the Bubble Tea interface. The root package is
+the CLI itself: `main.go` handles dispatch, `commands.go` has project
+commands, `tasks_cmd.go` has task commands, `tui_cmd.go` launches the TUI and
+`render.go` contains the terminal output helpers.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
