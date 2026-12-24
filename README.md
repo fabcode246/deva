@@ -192,61 +192,6 @@ Changes in the TUI are written to `tasks.json` or `projects.json`
 immediately. If the terminal is too narrow for four columns, the board asks
 you to widen it.
 
-## What deva looks at
-
-When you add or refresh a project, deva takes a quick look at the folder and
-fills in what it can:
-
-- **Code languages.** It counts source bytes per language and shows the
-  biggest ones as a bar. The top two or three languages (each making up at
-  least 2% of the code) are added as tags for you, so something like
-  `deva list --tag lua` works without tagging anything by hand. Your own tags
-  sit alongside them, and refreshing replaces old auto-generated language
-  tags instead of stacking duplicates. Tags are always lowercase, and deva
-  remembers tags you have used before so the TUI can suggest them later.
-- **Git stuff.** The current branch, whether you have uncommitted changes,
-  the last commit message and time, and the `origin` remote.
-- **When you last worked on it.** Whichever is more recent: the last commit,
-  or the newest edited source file. Dependency and build folders like
-  `node_modules`, `target` and `.git` are ignored.
-- **Description.** The first normal line from the README, skipping badges
-  and images. Override it with `deva edit <project> --desc "..."`.
-
-If a project has no README, no git history, or a broken manifest, that is
-fine: those fields just stay empty.
-
-## States
-
-A project can be `idea`, `active`, `paused`, `done`, `archived`, or anything
-else you want to type. The built-in states have their own colours; custom
-ones show up in magenta, which makes typos easy to spot. The CLI warns about
-unknown states but does not stop you from using them.
-
-## Where your data lives
-
-Everything is in two readable JSON files:
-
-```
-~/.config/deva/projects.json   # projects, tags and the tag list
-~/.config/deva/tasks.json      # tasks for every project
-```
-
-To use a different projects file, pass `--config <file>` or set
-`DEVA_CONFIG`. The tasks file stays next to it as `tasks.json`, or you can
-set it separately with `--tasks-config <file>` or `DEVA_TASKS`. Colours are
-turned off automatically when output is not a terminal, or when `NO_COLOR`
-or `--no-color` is set.
-
-## Shell shortcut
-
-```sh
-# add to ~/.zshrc or ~/.bashrc
-d() { eval "$(deva cd "$@")"; }   # d trellis
-```
-
-`deva cd` prints a `cd` command for the project, including quotes, so it
-still works when the path contains spaces or apostrophes.
-
 ## OpenCode plugin
 
 `integrations/opencode/` contains an OpenCode v2 plugin that exposes deva to
@@ -256,18 +201,6 @@ managing tasks. Copy or symlink the directory to
 automatically. See
 [`integrations/opencode/README.md`](integrations/opencode/README.md) for the
 tool list and options.
-
-## Development
-
-```sh
-go test ./...      # unit and end-to-end tests
-go vet ./...
-```
-
-The code is split into small packages: `internal/detect` reads directories,
-`internal/store` handles the projects file, `internal/tasks` handles the task
-file, and `internal/tui` is the terminal UI. The CLI commands live at the
-root of the repo.
 
 ## Licence
 
