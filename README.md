@@ -1,13 +1,15 @@
 # deva
 
-deva is a small terminal tool for keeping track of the project folders on your
-machine: what each one is, where it lives, what state it is in, and when you
-last touched it. Each project can also have its own task list (`idea`, `todo`,
-`doing`, `done`) that you can edit from the CLI or from a full-screen terminal
-UI.
+**deva** — your dev assistant, and the keeper of your project universe.
 
-Everything is stored in two JSON files under `~/.config/deva`, so it works
-offline and there is nothing to sync or back up beyond those files.
+You have made far too many projects, and you have zero clue what half of them
+are anymore. deva lives in your terminal and remembers for you: what each
+project is, where it lives, what state it is in, when you last touched it,
+and what still needs doing on it.
+
+It gives you a full-screen terminal UI with a kanban board for tasks, plus
+plain CLI commands when you just want to script something. Everything stays
+on your own disk.
 
 Run `deva` on a terminal to open the TUI. `deva list` prints a plain table
 instead, and is also what plain `deva` falls back to when its output is piped.
